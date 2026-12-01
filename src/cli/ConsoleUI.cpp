@@ -22,9 +22,17 @@ void ConsoleUI::run(){
     switch (ch)
     {
     case 1:
-
+        addMovie();
         break;
-    
+    case 2:
+        showAllMovies();
+        break;
+    case 3:
+        filterByGenre();
+        break;
+    case 4:
+        deleteMovie();
+        break;
     default:
         break;
     }
