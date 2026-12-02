@@ -8,33 +8,35 @@ ConsoleUI::ConsoleUI(MovieService& service) : service(service) {}
 
 void ConsoleUI::run(){
     int ch = 0;
+    
+    while(true){
+        cout<<"Кинотека "<< endl;
+        cout<<"1.Добавить фильм " << endl;
+        cout<<"2.Показать все фильмы " << endl;
+        cout<<"3.Найти фильмы по жанру " << endl;
+        cout<<"4.Удалить фильм "<< endl;
+        cout<<"0.Выход" << endl;
+        cout<<"Выберите действие: ";
 
-    cout<<"Кинотека "<< endl;
-    cout<<"1.Добавить фильм " << endl;
-    cout<<"2.Показать все фильмы " << endl;
-    cout<<"3.Найти фильмы по жанру " << endl;
-    cout<<"4.Удалить фильм "<< endl;
-    cout<<"0.Выход" << endl;
-    cout<<"Выберите действие: ";
+        cin >> ch;
 
-    cin >> ch;
-
-    switch (ch)
-    {
-    case 1:
-        addMovie();
-        break;
-    case 2:
-        showAllMovies();
-        break;
-    case 3:
-        filterByGenre();
-        break;
-    case 4:
-        deleteMovie();
-        break;
-    default:
-        break;
+        switch (ch)
+        {
+        case 1:
+            addMovie();
+            break;
+        case 2:
+            showAllMovies();
+            break;
+        case 3:
+            filterByGenre();
+            break;
+        case 4:
+            deleteMovie();
+            break;
+        default:
+            break;
+        }
     }
 }
 
