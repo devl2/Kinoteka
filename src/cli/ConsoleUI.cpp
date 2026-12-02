@@ -1,118 +1,129 @@
 #include <iostream>
+#include <string>
+#include <vector>
 
 #include "ConsoleUI.h"
 
-using namespace std;
+bool readInt(const std::string& prompt, int& value) {
+    std::cout << prompt;
+    std::string line;
+    if (!std::getline(std::cin, line)) return false;
+    try {
+        size_t pos = 0;
+        value = std::stoi(line, &pos);
+        return pos == line.size();
+    } catch (const std::exception& e) {
+        std::cout << "Ошибка: " << e.what() << "\n";
+        return false;
+    }
+}
+
+void printMovies(const std::vector<Movie>& movies) {
+    for (const Movie& m : movies) {
+        std::cout << "ID: " << m.getId() << "\n"
+                  << "Название: " << m.getTitle() << "\n"
+                  << "Жанр: " << m.getGenre() << "\n"
+                  << "Год: " << m.getYear() << "\n\n";
+    }
+}
 
 ConsoleUI::ConsoleUI(MovieService& service) : service(service) {}
 
-void ConsoleUI::run(){
-    int ch = 0;
-    
-    while(true){
-        cout<<"Кинотека "<< endl;
-        cout<<"1.Добавить фильм " << endl;
-        cout<<"2.Показать все фильмы " << endl;
-        cout<<"3.Найти фильмы по жанру " << endl;
-        cout<<"4.Удалить фильм "<< endl;
-        cout<<"0.Выход" << endl;
-        cout<<"Выберите действие: ";
+void ConsoleUI::run() {
+    while (true) {
+        std::cout << "\nКинотека\n"
+                  << "1. Добавить фильм\n"
+                  << "2. Показать все фильмы\n"
+                  << "3. Найти фильмы по жанру\n"
+                  << "4. Удалить фильм\n"
+                  << "0. Выход\n";
 
-        cin >> ch;
+        int v;
+        if (!std::cin.good()) return;
+        if (!readInt("Выберите действие: ", v)) {
+            if (std::cin.eof()) return;
+            std::cout << "Ошибка: введите число от 0 до 4\n";
+            continue;
+        }
 
-        switch (ch)
-        {
-        case 1:
-            addMovie();
-            break;
-        case 2:
-            showAllMovies();
-            break;
-        case 3:
-            filterByGenre();
-            break;
-        case 4:
-            deleteMovie();
-            break;
+        switch (v) {
+        case 1: addMovie(); break;
+        case 2: showAllMovies(); break;
+        case 3: filterByGenre(); break;
+        case 4: deleteMovie(); break;
+        case 0: return;
         default:
-            break;
+            std::cout << "Ошибка: нет такого пункта меню\n";
         }
     }
 }
 
 void ConsoleUI::addMovie() {
-    string title, genre;
+    std::string title, genre;
     int year;
 
-    cout << "Название фильма:";
-    getline(cin, title);
+    std::cout << "Название фильма: ";
+    std::getline(std::cin, title);
 
-    cout << "Жанр:";
-    getline(cin, genre);
+    std::cout << "Жанр: ";
+    std::getline(std::cin, genre);
 
-    cout << "Год выпуска:";
-    cin >> year;
-
-    if(year < 1900 || year > 2026){
-        cout<<"Некорректный год" << endl;
+    if (!readInt("Год выпуска: ", year)) {
+        std::cout << "Ошибка: год должен быть числом\n";
         return;
     }
 
-    try{
+    try {
         service.addMovie(title, genre, year);
-        cout<<"Фильм успешно добавлен";
-    } catch (const exception& e){
-        cout<<"Ошибка: " << e.what() << endl;
+        std::cout << "Фильм успешно добавлен\n";
+    } catch (const std::exception& e) {
+        std::cout << "Ошибка: " << e.what() << "\n";
     }
 }
 
-void ConsoleUI::showAllMovies(){
-    vector<Movie> movies = service.getAllMovies();
-
-    if(movies.empty()){
-        cout<<"Список фильмов пуст\n";
-        return;
-    }
-
-    for(Movie& movie: movies){
-        cout<<"ID: " << movie.getId() << endl;
-        cout<<"Название: " << movie.getTitle() << endl;
-        cout<<"Жанр: " << movie.getGenre() << endl;
-        cout<<"Год: " << movie.getYear() << endl;
+void ConsoleUI::showAllMovies() {
+    try {
+        std::vector<Movie> movies = service.getAllMovies();
+        if (movies.empty()) {
+            std::cout << "Список фильмов пуст\n";
+            return;
+        }
+        printMovies(movies);
+    } catch (const std::exception& e) {
+        std::cout << "Ошибка: " << e.what() << "\n";
     }
 }
 
-void ConsoleUI::filterByGenre(){
-    string genre;
+void ConsoleUI::filterByGenre() {
+    std::string genre;
 
-    cout<<"Введите жанр: ";
-    getline(cin, genre);
+    std::cout << "Введите жанр: ";
+    std::getline(std::cin, genre);
 
-    vector<Movie> movies = service.getMoviesByGenre(genre);
-
-    if(movies.empty()){
-        cout<<"Фильмов данного жанра не найдены"<< endl;
-        return;
-    }
-
-    for(Movie& movie: movies){
-        cout<<"ID: " << movie.getId() << endl;
-        cout<<"Название: " << movie.getTitle() << endl;
-        cout<<"Жанр: " << movie.getGenre() << endl;
-        cout<<"Год: " << movie.getYear() << endl;
+    try {
+        std::vector<Movie> movies = service.getMoviesByGenre(genre);
+        if (movies.empty()) {
+            std::cout << "Фильмов данного жанра не найдено\n";
+            return;
+        }
+        printMovies(movies);
+    } catch (const std::exception& e) {
+        std::cout << "Ошибка: " << e.what() << "\n";
     }
 }
 
-void ConsoleUI::deleteMovie(){
+void ConsoleUI::deleteMovie() {
     int id;
 
-    cout<<"Введите ID для удаления: ";
-    cin>>id;
+    if (!readInt("Введите ID для удаления: ", id)) {
+        std::cout << "Ошибка: ID должен быть числом\n";
+        return;
+    }
 
-    try{
+    try {
         service.deleteMovie(id);
-        cout<<"Фильм удален" << endl;
-    } catch (const exception& e){
-        cout<<"Ошибка: " << e.what() << endl;
+        std::cout << "Фильм удалён\n";
+    } catch (const std::exception& e) {
+        std::cout << "Ошибка: " << e.what() << "\n";
     }
 }
