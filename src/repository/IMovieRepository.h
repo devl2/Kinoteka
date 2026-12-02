@@ -4,12 +4,10 @@
 #include <vector>
 #include <string>
 
-using namespace std;
-
 class IMovieRepository{
     public:
         void add(const Movie& movie);
-        vector<Movie> getAll();
-        vector<Movie> getByGenre(const string& genre);
-        void remove(int id);
+        std::vector<Movie> getAll();
+        std::vector<Movie> getByGenre(const std::string& genre);
+        bool remove(int id);
 };
